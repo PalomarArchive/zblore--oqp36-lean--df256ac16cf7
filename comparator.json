@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OQP36.posSemidef_or_nonneg_of_tensorPow",
+    "OQP36.posSemidef_of_tensorPow",
+    "OQP36.oqp_36"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

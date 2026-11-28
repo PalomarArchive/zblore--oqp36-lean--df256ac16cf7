@@ -1,0 +1,70 @@
+# Checks the proof with the steps from PalomarRegistry/PalomarTemplate.
+# scripts/verify-comparator.sh runs lake comparator, which ships with the Lean toolchain, and
+# replays the proof through Lean's kernel, nanoda and con-ron. That is an extra check, not
+# Palomar's verdict: Palomar's own pipeline is .github/workflows/palomar-preflight.yml.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build with Lean
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check Lean source requirements
+        run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: true
+      - name: Build the library and Solution with warnings as errors
+        run: lake build --wfail OQP36 Solution
+      - name: Print axioms
+        run: lake env lean audit/Axioms.lean
+      - name: Run controls
+        run: lake env lean audit/Control.lean
+
+  comparator:
+    name: Check statement against solution
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check Lean source requirements
+        run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Install bubblewrap for the comparator sandbox
+        run: |
+          sudo apt-get update -qq >/dev/null
+          sudo apt-get install -y -qq bubblewrap >/dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Run lake comparator
+        run: bash scripts/verify-comparator.sh
+
+  metadata:
+    name: Check formalization.yaml
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b
+        with:
+          ruby-version: "3.3.12"
+      - name: Validate formalization.yaml
+        run: ruby scripts/validate-formalization.rb
