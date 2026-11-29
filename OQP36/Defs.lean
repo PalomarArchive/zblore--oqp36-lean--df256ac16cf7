@@ -38,12 +38,16 @@ abbrev History (m : ℕ) (d : Fin m → ℕ) : Type := (x : Fin m) → Fin (d x)
 def eventValue {Ω : Type*} (D : Matrix Ω Ω ℂ) (A : Finset Ω) : ℂ :=
   ∑ a ∈ A, ∑ b ∈ A, D a b
 
-/-- Weak positivity: `⟨A|D|A⟩ ≥ 0` for every event `A`. -/
+/-- Weak positivity: `⟨A|D|A⟩ ≥ 0` for every finite event `A` (so for every event, when there are
+finitely many histories, as in all the theorems here). -/
 def WeaklyPositive {Ω : Type*} (D : Matrix Ω Ω ℂ) : Prop :=
   ∀ A : Finset Ω, 0 ≤ eventValue D A
 
-/-- The decoherence functional of `n` independent copies of a system, `D^{⊗n}`, on the histories
-`Fin n → Ω` of the composite: `D^{⊗n}(u, v) = ∏ᵢ D(uᵢ, vᵢ)`. -/
+/-- The tensor power `D^{⊗n}`: the `n`-fold Kronecker power of `D`, on the histories `Fin n → Ω`
+of `n` independent copies, `D^{⊗n}(u, v) = ∏ᵢ D(uᵢ, vᵢ)`. This is the product rule of
+composition: for a decoherence functional `D` it is the candidate decoherence functional of the
+`n` copies. It need not be one, because it need not be weakly positive; when that holds for every
+`n` is what the problem asks. -/
 def tensorPow {Ω : Type*} (D : Matrix Ω Ω ℂ) (n : ℕ) : Matrix (Fin n → Ω) (Fin n → Ω) ℂ :=
   fun u v => ∏ i, D (u i) (v i)
 
@@ -59,5 +63,17 @@ structure IsDecoherenceFunctional {m : ℕ} {d : Fin m → ℕ}
   decoheres : ∀ (x : Fin m) (a a' : Fin (d x)), a ≠ a' →
     ∑ ω ∈ Finset.univ.filter (fun ω : History m d => ω x = a),
       ∑ ω' ∈ Finset.univ.filter (fun ω' : History m d => ω' x = a'), D ω ω' = 0
+
+/-- A decoherence functional with *weak* decoherence, the decoherence axiom of Boës and Navascués
+(Section II, axiom 5): as `IsDecoherenceFunctional`, but only the real part of each cross term
+`⟨A_{x,a}|D|A_{x,a'}⟩`, `a ≠ a'`, has to vanish. Every decoherence functional is one. -/
+structure IsWeakDecoherenceFunctional {m : ℕ} {d : Fin m → ℕ}
+    (D : Matrix (History m d) (History m d) ℂ) : Prop where
+  isHermitian : D.IsHermitian
+  weaklyPositive : WeaklyPositive D
+  normalised : eventValue D Finset.univ = 1
+  decoheres_re : ∀ (x : Fin m) (a a' : Fin (d x)), a ≠ a' →
+    (∑ ω ∈ Finset.univ.filter (fun ω : History m d => ω x = a),
+      ∑ ω' ∈ Finset.univ.filter (fun ω' : History m d => ω' x = a'), D ω ω').re = 0
 
 end OQP36

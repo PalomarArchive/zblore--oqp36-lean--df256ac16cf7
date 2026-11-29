@@ -17,7 +17,9 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 `D` is positive semidefinite or every entry of `D` is real and non-negative.
 
 F. Dowker and H. Wilkes, *AVS Quantum Science* 4, 012601 (2022), arXiv:2011.06120, Lemma 12
-(also H. Wilkes, PhD thesis, Imperial College London (2019), Theorem 4), here in matrix form.
+(also H. Wilkes, PhD thesis, Imperial College London (2019), Theorem 4), here in a streamlined
+matrix form: the paper's two disjoint events are two single histories, and its case split (cases
+(a) and (b), with subcases) becomes one split on the sign of `s` below.
 Suppose neither holds. Then:
 
 * the diagonal entries are real and `≥ 0` (weak positivity of `D` on single histories), so some
@@ -43,7 +45,7 @@ namespace OQP36
 
 /-! ### Weak positivity, in real-part form, and its transport -/
 
-/-- `⟨A|K|A⟩` has non-negative real part for every event `A`. -/
+/-- `⟨A|K|A⟩` has non-negative real part for every finite event `A`. -/
 def WeaklyPositiveRe {X : Type*} (K : Matrix X X ℂ) : Prop :=
   ∀ A : Finset X, 0 ≤ (eventValue K A).re
 

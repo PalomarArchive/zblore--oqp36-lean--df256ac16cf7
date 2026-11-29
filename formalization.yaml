@@ -2,7 +2,7 @@
 version: "v0.4"
 
 project:
-  name: "Open Quantum Problem 36: no non-strongly-positive decoherence functional composes with itself"
+  name: "Open Quantum Problem 36: a decoherence functional whose tensor powers are all weakly positive is strongly positive"
   description: >-
     A machine-checked negative answer to Open Quantum Problem 36 (IQOQI Vienna), "Composition of
     decoherence functionals", from Boes and Navascues (2017). On a finite joint measurement
@@ -13,16 +13,22 @@ project:
     functional that is not positive semidefinite but all of whose tensor powers D^(tensor n) are
     weakly positive. There is none: posSemidef_of_tensorPow proves that a decoherence functional
     whose tensor powers are all weakly positive is positive semidefinite, and oqp_36 states the
-    negative answer. The proof combines two published results: Dowker and Wilkes (2022), Lemma 12
+    negative answer; posSemidef_of_tensorPow_weak and oqp_36_weak give the same under Boes and
+    Navascues' weaker decoherence axiom, where only the real part of each cross term vanishes.
+    "All tensor powers" matters: a decoherence functional can compose with finitely many copies
+    of itself without being positive semidefinite (Boes and Navascues, Lemma 2). The problem's
+    other form, about tensor-closed sets, follows informally and is not stated in Lean. The proof combines two published results: Dowker and Wilkes (2022), Lemma 12
     (posSemidef_or_nonneg_of_tensorPow: if every tensor power of a Hermitian D is weakly positive,
     D is positive semidefinite or has only real non-negative entries), proved here in matrix form
     from a negative principal minor (not in Mathlib), the identity n! det N = sigma_EE - sigma_EO -
     sigma_OE + sigma_OO over pairs of even and odd permutations, and explicit events in tensor
     powers; and Boes and Navascues' observation that a decoherence functional with real
     non-negative entries is diagonal, because it must decohere on the partition by each
-    experiment. Controls compute a weakly positive D whose square is not, and show that
+    experiment. Controls compute a weakly positive D whose square is not; show that
     1/2 [[0,1],[1,0]] has all tensor powers weakly positive and is not positive semidefinite but
-    fails the decoherence axiom, which is therefore essential.
+    fails the decoherence axiom, which is therefore essential; and give a decoherence functional,
+    (1/16)[[1,0,2,0],[0,7,0,-2],[2,0,1,0],[0,-2,0,7]], that is not positive semidefinite and whose
+    tensor cube is not weakly positive, so the hypotheses of oqp_36 are not vacuous.
   authors:
     - "Zayn Blore"
   license: "Apache-2.0"
@@ -63,17 +69,21 @@ sources:
     relationship: "formalizes"
     note: >-
       Sections 2 to 5 read (arXiv v2). Lemma 12 (a system that is neither strongly positive nor
-      positive-entry has a tensor power of itself that is not weakly positive) is formalized as
-      posSemidef_or_nonneg_of_tensorPow, in matrix form for finite history sets, with Lemmas 9,
-      10 and 11 (the permutation identity, reality of the permutation sums, and multiples of a
-      non-zero angle with negative cosine). Their proof works on event algebras and picks two
-      disjoint events with a non-real or negative cross term; in matrix form these can be two
-      single histories. Their setting has no decoherence axiom. The bibliographic data were
+      positive-entry has a tensor power of itself that is not weakly positive), the step behind
+      their Corollary 3 and Theorem 4 (a tensor-closed set of systems lies within the strongly
+      positive or the positive-entry ones), is formalized as posSemidef_or_nonneg_of_tensorPow, in
+      a streamlined matrix form for finite history sets, with Lemmas 9, 10 and 11 (the
+      permutation identity, reality of the permutation sums, and multiples of a non-zero angle
+      with negative cosine). Their proof works on event algebras and picks two disjoint events
+      with a non-real or negative cross term; in matrix form these can be two single histories,
+      and their cases (a) and (b) become one split on the sign of a permutation sum. Their setting
+      has no decoherence axiom; with it, their Theorem 4 and Boes and Navascues' diagonal remark
+      answer the problem, which a specialist may regard as implicitly settled since 2020. The bibliographic data were
       checked on Crossref.
     author_endorsement: "not-contacted"
   - title: "Open Quantum Problems, Problem 36: Composition of decoherence functionals"
     authors:
-      - "IQOQI Vienna, Open Quantum Problems"
+      - "M. Navascués"
     id: "https://oqp.iqoqi.oeaw.ac.at/composition-of-decoherence-functionals"
     type: "website"
     location: "Open Quantum Problems, Institute for Quantum Optics and Quantum Information Vienna, read 28 November 2026."
@@ -82,8 +92,9 @@ sources:
       The problem as posed: the joint measurement framework, the axioms (Hermiticity, weak
       positivity, normalisation, strong decoherence on measurable partitions, with the partition
       by each experiment's outcome measurable), composition by tensor product, and the problem in
-      two equivalent forms. Listed as open, and not on the Solved Problems page, on 28 November
-      2026. Also posed as Formal Conjectures issue 3453 (opened 6 March 2026).
+      two equivalent forms. Posted by M. Navascués on 19 May 2017 (Open Quantum Problems list,
+      IQOQI Vienna). Listed as open, and not on the Solved Problems page, on 28 November 2026.
+      Also posed as Formal Conjectures issue 3453 (opened 6 March 2026).
     author_endorsement: "n/a"
   - title: "The form and interpretation of the decoherence functional"
     authors:
@@ -106,11 +117,12 @@ status:
     on the partition by each single experiment's outcome (the partitions the problem page says are
     measurable; requiring more only strengthens the hypothesis), composition by tensor product.
     Proved: Dowker and Wilkes' Lemma 12 for finite history sets; that a decoherence functional
-    whose tensor powers are all weakly positive is positive semidefinite; and the negative answer
-    to the problem's second formulation. The first formulation (tensor-closed sets) follows
-    because a tensor-closed set contains the tensor powers of its elements. Not covered: infinite
-    history spaces, other composition rules, the Galois self-duality and uniqueness theorem of
-    Dowker and Wilkes, and Boes and Navascues' Lemma 2.
+    whose tensor powers are all weakly positive is positive semidefinite, under strong and under
+    weak decoherence; and the negative answer to the problem's tensor-power form, under both.
+    The set form (tensor-closed sets) follows by an informal argument, not checked in Lean: a
+    tensor-closed set contains the tensor powers of its elements, up to relabelling histories.
+    Not covered: infinite history spaces, other composition rules, the Galois self-duality and
+    uniqueness theorem of Dowker and Wilkes, and Boes and Navascues' Lemma 2 for general n.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -124,7 +136,7 @@ automation:
       models: ["Claude Opus 5.5"]
       framework: "Claude Code"
   notes: >-
-    I drafted the Lean with Claude Code, on 28 November 2026. I chose the problem; the observation
+    I drafted the Lean with Claude Code, on 28 and 29 November 2026. I chose the problem; the observation
     that Dowker and Wilkes' Lemma 12 and Boes and Navascues' diagonal argument together answer it
     came out of the literature check for it. I checked the result.
 
@@ -133,30 +145,48 @@ fidelity:
     The problem page states decoherence for every partition that a feasible experiment can
     measure, and says the partition by each experiment's outcome is one; here only those
     single-experiment partitions are required, so the theorem applies under any stronger reading.
+    The page states strong decoherence (the cross term vanishes); oqp_36_weak needs only its real
+    part to vanish, Boes and Navascues' axiom 5 (weak decoherence).
     Decoherence is stated for the off-diagonal blocks (<A_{x,a}|D|A_{x,a'}> = 0 for a != a'); the
     diagonal blocks only define the probabilities. Histories are functions from Fin m to the
     outcome sets Fin (d x); events are Finsets of histories and <A|D|A> is the sum of the entries
-    over A x A. Weak positivity uses Mathlib's order on C (real and non-negative). The n-fold
-    composite of D is the Kronecker power on the histories Fin n -> Omega. Strong positivity is
-    Mathlib's Matrix.PosSemidef. The first formulation of the problem (a tensor-closed set with a
-    non-strongly-positive element) is answered through the second, since a tensor-closed set
-    contains the tensor powers of its elements (with D tensor D identified with tensorPow D 2).
+    over A x A. Weak positivity uses Mathlib's order on C (real and non-negative), for every
+    finite event, which is every event since the history sets are finite. The n-fold composite of
+    D is the Kronecker power on the histories Fin n -> Omega; it is the candidate decoherence
+    functional of n copies, and is one only if it is weakly positive. Strong positivity is
+    Mathlib's Matrix.PosSemidef. The set form of the problem (a tensor-closed set with a
+    non-strongly-positive element) is answered only informally, through the tensor-power form,
+    since a tensor-closed set contains the tensor powers of its elements (with D tensor D
+    identified with tensorPow D 2 by relabelling the histories); this step is not in Lean.
 
 review:
-  status: "not yet reviewed"
-  reviewers: []
+  status: "agent-reviewed"
+  reviewers:
+    - "OpenAI gpt-6-astra (AI-model review commissioned by the author, 28 November 2026; prose check, 29 November 2026)"
+    - "Claude Opus 5.5 (AI-model review commissioned by the author, 28 November 2026)"
   notes: >-
     The proof development has no sorry, admit or native_decide; the sorry in Challenge.lean is
     Comparator's placeholder, and audit/Control.lean has one deliberate sorry, placed last, to
     show that the axiom audit catches it. audit/Axioms.lean enforces with #guard_msgs that the
-    three theorems, the minor lemma and the diagonal step use only propext, Classical.choice and
+    five theorems, the minor lemma and the diagonal step use only propext, Classical.choice and
     Quot.sound. audit/Control.lean computes directly: [[1, 2i], [-2i, 1]] is weakly positive but
     its tensor square is not (an event of value -6) and it is not positive semidefinite;
     1/2 [[0,1],[1,0]] on one two-outcome experiment has all tensor powers weakly positive, is
     Hermitian and normalised, is not positive semidefinite, and fails decoherence; diag(1/2, 1/2)
-    meets every hypothesis. Lake's comparator was run locally on Windows, unsandboxed: the
-    statements match and con-ron, nanoda and Lean's kernel accept the proof. An unsandboxed run
-    is not the trusted check.
+    meets every hypothesis; and (1/16)[[1,0,2,0],[0,7,0,-2],[2,0,1,0],[0,-2,0,7]] on two
+    two-outcome experiments is a decoherence functional, is not positive semidefinite, and has an
+    event of value -1/2048 in its tensor cube (its square is weakly positive, checked by a script
+    outside Lean). Lake's comparator was run locally on Windows, unsandboxed: the statements match
+    and con-ron, nanoda and Lean's kernel accept the proof. An unsandboxed run is not the trusted
+    check. Two AI models reviewed commit b15ebb7 on 28 November 2026; both found no mathematical
+    or Lean error and judged the problem answered as posed. A third check on 29 November compared
+    every claim in the prose with the Lean hypotheses. Their findings were fixed: the title said
+    that no such functional composes with itself, which is false (one can compose finitely often);
+    the tensorPow docstring called every tensor power a decoherence functional; the set form of the
+    problem is now marked informal; the weak-decoherence theorems and the non-vacuity control were
+    added; the framing now names Dowker and Wilkes' Theorem 4; and smaller points (the problem's
+    author, the |C| >= 2 case of the permutation argument, finite events, sourced searches). The
+    reviews are not published.
 
 alignment:
   namespace: "OQP36"
@@ -169,8 +199,16 @@ alignment:
       lean: "OQP36.posSemidef_of_tensorPow"
       module: "Solution"
       status: "proved"
-    - source: "Open Quantum Problem 36, second formulation: find a decoherence functional D, not strongly positive, with D^(tensor n) weakly positive for all n. Answer: none exists"
+    - source: "The same under weak decoherence (Boes-Navascues axiom 5: only the real part of each cross term vanishes)"
+      lean: "OQP36.posSemidef_of_tensorPow_weak"
+      module: "Solution"
+      status: "proved"
+    - source: "Open Quantum Problem 36, tensor-power form: find a decoherence functional D, not strongly positive, with D^(tensor n) weakly positive for all n. Answer: none exists"
       lean: "OQP36.oqp_36"
+      module: "Solution"
+      status: "proved"
+    - source: "Open Quantum Problem 36, tensor-power form, under weak decoherence. Answer: none exists"
+      lean: "OQP36.oqp_36_weak"
       module: "Solution"
       status: "proved"
 

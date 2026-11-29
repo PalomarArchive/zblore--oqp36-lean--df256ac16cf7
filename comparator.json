@@ -4,7 +4,9 @@
   "theorem_names": [
     "OQP36.posSemidef_or_nonneg_of_tensorPow",
     "OQP36.posSemidef_of_tensorPow",
-    "OQP36.oqp_36"
+    "OQP36.posSemidef_of_tensorPow_weak",
+    "OQP36.oqp_36",
+    "OQP36.oqp_36_weak"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

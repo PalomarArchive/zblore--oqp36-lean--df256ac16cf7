@@ -31,6 +31,17 @@ info: 'OQP36.posSemidef_of_tensorPow' depends on axioms: [propext, Classical.cho
 #guard_msgs (whitespace := lax) in
 #print axioms OQP36.oqp_36
 
+/--
+info: 'OQP36.posSemidef_of_tensorPow_weak' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms OQP36.posSemidef_of_tensorPow_weak
+
+/-- info: 'OQP36.oqp_36_weak' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms OQP36.oqp_36_weak
+
 /-- info: 'OQP36.exists_det_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms OQP36.exists_det_neg

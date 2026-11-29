@@ -23,6 +23,14 @@ Direct computations, not using the theorems:
   that axiom the answer to Open Quantum Problem 36 would be yes.
 * `Dcl`, the classical decoherence functional `diag(½, ½)` on the same framework, satisfies every
   hypothesis of `posSemidef_of_tensorPow`, so the hypotheses can be met.
+* `Dnv`, on two two-outcome experiments, with histories `00, 01, 10, 11`:
+  `(1/16)[[1, 0, 2, 0], [0, 7, 0, −2], [2, 0, 1, 0], [0, −2, 0, 7]]`. It is a decoherence
+  functional (`Dnv_isDecoherenceFunctional`) that is not positive semidefinite
+  (`Dnv_not_posSemidef`), so `oqp_36` is not vacuous: the first two of its conditions can hold
+  together. Its tensor cube is not weakly positive (`Dnv_cube_not_weaklyPositive`: the event
+  `{(00, 00, 01), (10, 10, 11)}` has value `−1/2048`), as `oqp_36` requires. Its tensor square is
+  weakly positive (all `2¹⁶` events, checked by a script, not in Lean), so it composes with one
+  copy of itself but not with two.
 
 The canary at the end confirms that the axiom audit catches `sorry`.
 -/
@@ -156,6 +164,104 @@ theorem Dcl_isDecoherenceFunctional : IsDecoherenceFunctional Dcl where
 theorem Dcl_hypotheses : IsDecoherenceFunctional Dcl ∧ ∀ n, WeaklyPositive (tensorPow Dcl n) :=
   ⟨Dcl_isDecoherenceFunctional, weaklyPositive_tensorPow_of_nonneg Dcl_nonneg⟩
 
+/-! ### A decoherence functional that is not strongly positive -/
+
+/-- Two experiments with two outcomes each. -/
+abbrev Hist2 := History 2 (fun _ => 2)
+
+/-- `16 Dnv`, as an integer matrix. For histories `u = (u₀, u₁)`: the diagonal entry is `1` when
+`u₁ = 0` and `7` when `u₁ = 1`; histories with the same `u₁` and different `u₀` couple with `2`
+when `u₁ = 0` and `−2` when `u₁ = 1`; all other entries are `0`. -/
+def Znv (u v : Hist2) : ℤ :=
+  if u = v then (if u 1 = 0 then 1 else 7)
+  else if u 1 = v 1 then (if u 1 = 0 then 2 else -2) else 0
+
+/-- `(1/16)[[1, 0, 2, 0], [0, 7, 0, −2], [2, 0, 1, 0], [0, −2, 0, 7]]` on `00, 01, 10, 11`. -/
+noncomputable def Dnv : Matrix Hist2 Hist2 ℂ := fun u v => (Znv u v : ℂ) / 16
+
+/-- An integer over `16ⁿ` is non-negative in `ComplexOrder` exactly when the integer is. -/
+theorem intCast_div_nonneg_iff (k : ℤ) (n : ℕ) : 0 ≤ (k : ℂ) / 16 ^ n ↔ 0 ≤ k := by
+  have h : (k : ℂ) / 16 ^ n = (((k : ℝ) / 16 ^ n : ℝ) : ℂ) := by push_cast; rfl
+  rw [h, Complex.zero_le_real, le_div_iff₀ (by positivity), zero_mul]
+  exact_mod_cast Iff.rfl
+
+theorem tensorPow_Dnv (n : ℕ) (u v : Fin n → Hist2) :
+    tensorPow Dnv n u v = ((∏ i, Znv (u i) (v i) : ℤ) : ℂ) / 16 ^ n := by
+  simp only [tensorPow, Dnv, Int.cast_prod, Finset.prod_div_distrib, Finset.prod_const,
+    Finset.card_univ, Fintype.card_fin]
+
+theorem eventValue_tensorPow_Dnv (n : ℕ) (A : Finset (Fin n → Hist2)) :
+    eventValue (tensorPow Dnv n) A
+      = ((∑ a ∈ A, ∑ b ∈ A, ∏ i, Znv (a i) (b i) : ℤ) : ℂ) / 16 ^ n := by
+  simp only [eventValue, tensorPow_Dnv, Int.cast_sum, Finset.sum_div]
+
+theorem eventValue_Dnv (A : Finset Hist2) :
+    eventValue Dnv A = ((∑ a ∈ A, ∑ b ∈ A, Znv a b : ℤ) : ℂ) / 16 ^ 1 := by
+  simp only [eventValue, Dnv, Int.cast_sum, Finset.sum_div, pow_one]
+
+/-- The integer facts, each a computation on the four histories. Weak positivity: on
+`{00, 10}` the entries are non-negative, and on `{01, 11}` the block `[[7, −2], [−2, 7]]` is
+positive definite, so every event has a non-negative value. -/
+theorem Znv_symm : ∀ u v, Znv u v = Znv v u := by decide
+
+theorem Znv_weaklyPositive : ∀ A : Finset Hist2, 0 ≤ ∑ a ∈ A, ∑ b ∈ A, Znv a b := by decide
+
+theorem Znv_total : ∑ a, ∑ b, Znv a b = 16 := by decide
+
+theorem Znv_decoheres : ∀ (x : Fin 2) (a a' : Fin 2), a ≠ a' →
+    ∑ ω ∈ Finset.univ.filter (fun ω : Hist2 => ω x = a),
+      ∑ ω' ∈ Finset.univ.filter (fun ω' : Hist2 => ω' x = a'), Znv ω ω' = 0 := by decide
+
+/-- `e₀₀ − e₁₀`. -/
+def wnv (u : Hist2) : ℤ := if u 1 = 0 then (if u 0 = 0 then 1 else -1) else 0
+
+theorem Znv_quadratic : ∑ u, ∑ v, wnv u * Znv u v * wnv v = -2 := by decide
+
+theorem Dnv_isDecoherenceFunctional : IsDecoherenceFunctional Dnv where
+  isHermitian := by
+    ext u v
+    simp only [conjTranspose_apply, Dnv, star_div₀, star_intCast, star_ofNat, Znv_symm]
+  weaklyPositive A := by
+    rw [eventValue_Dnv, intCast_div_nonneg_iff]
+    exact Znv_weaklyPositive A
+  normalised := by
+    rw [eventValue_Dnv, Znv_total]
+    norm_num
+  decoheres x a a' h := by
+    have hz := Znv_decoheres x a a' h
+    simp only [Dnv, ← Finset.sum_div]
+    rw [div_eq_zero_iff]
+    left
+    exact_mod_cast hz
+
+theorem Dnv_not_posSemidef : ¬ Dnv.PosSemidef := by
+  intro h
+  have hq := h.dotProduct_mulVec_nonneg (fun u => (wnv u : ℂ))
+  have key : star (fun u => (wnv u : ℂ)) ⬝ᵥ (Dnv *ᵥ fun u => (wnv u : ℂ))
+      = ((∑ u, ∑ v, wnv u * Znv u v * wnv v : ℤ) : ℂ) / 16 ^ 1 := by
+    simp only [dotProduct, mulVec, Pi.star_apply, star_intCast, Dnv, Int.cast_sum, Int.cast_mul,
+      Finset.sum_div, Finset.mul_sum, pow_one]
+    refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => ?_
+    ring
+  rw [key, intCast_div_nonneg_iff, Znv_quadratic] at hq
+  norm_num at hq
+
+/-- Two histories of three copies: `(00, 00, 01)` and `(10, 10, 11)`. -/
+def u3 : Fin 3 → Hist2 := ![fun _ => 0, fun _ => 0, fun x => if x = 0 then 0 else 1]
+
+def v3 : Fin 3 → Hist2 := ![fun x => if x = 0 then 1 else 0, fun x => if x = 0 then 1 else 0,
+  fun _ => 1]
+
+theorem Znv_cube : ∑ a ∈ ({u3, v3} : Finset (Fin 3 → Hist2)), ∑ b ∈ ({u3, v3} : Finset _),
+    ∏ i, Znv (a i) (b i) = -2 := by decide
+
+/-- The event `{(00, 00, 01), (10, 10, 11)}` of three copies has value `−2/16³ = −1/2048`. -/
+theorem Dnv_cube_not_weaklyPositive : ¬ WeaklyPositive (tensorPow Dnv 3) := by
+  intro h
+  have := h {u3, v3}
+  rw [eventValue_tensorPow_Dnv, intCast_div_nonneg_iff, Znv_cube] at this
+  norm_num at this
+
 /-! ### The canary, last -/
 
 /-- warning: declaration uses `sorry` -/
@@ -190,6 +296,26 @@ info: 'OQP36.Control.Dcl_hypotheses' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms OQP36.Control.Dcl_hypotheses
+
+/--
+info: 'OQP36.Control.Dnv_isDecoherenceFunctional' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms OQP36.Control.Dnv_isDecoherenceFunctional
+
+/--
+info: 'OQP36.Control.Dnv_not_posSemidef' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms OQP36.Control.Dnv_not_posSemidef
+
+/--
+info: 'OQP36.Control.Dnv_cube_not_weaklyPositive' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms OQP36.Control.Dnv_cube_not_weaklyPositive
 
 /-- info: 'OQP36.Control.canary' depends on axioms: [sorryAx] -/
 #guard_msgs in
